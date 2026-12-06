@@ -341,7 +341,11 @@ proc ::implview::_detail {f cells maxnets npaths} {
             foreach c $cs {
                 set m {}
                 foreach p [get_pins -quiet -of_objects $c -filter {DIRECTION == IN}] {
-                    set bp [lindex [get_bel_pins -quiet -of_objects $p] 0]
+                    # on Versal the input register (A6_IMR/D) comes too, in
+                    # either order: take the pin on the LUT
+                    set bps [get_bel_pins -quiet -of_objects $p]
+                    set bp [lindex [lsearch -all -inline -regexp $bps {LUT/[^/]+$}] 0]
+                    if {$bp eq ""} { set bp [lindex $bps 0] }
                     lappend m "[lindex [split $p /] end]:[lindex [split $bp /] end]"
                 }
                 dict lappend rec $c [_kv PINMAP [join $m " "]]
